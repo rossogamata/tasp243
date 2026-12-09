@@ -1,0 +1,26 @@
+- name: Inspect a laboratory Cisco IOS router
+  hosts: lab_router
+  gather_facts: false
+
+  tasks:
+    - name: Collect selected device facts
+      cisco.ios.ios_facts:
+        gather_subset:
+          - min
+
+    - name: Display hostname and IOS version
+      ansible.builtin.debug:
+        msg:
+          hostname: "{{ ansible_net_hostname }}"
+          version: "{{ ansible_net_version }}"
+
+    - name: Run read-only show commands
+      cisco.ios.ios_command:
+        commands:
+          - show version
+          - show ip interface brief
+      register: show_output
+
+    - name: Display command output
+      ansible.builtin.debug:
+        var: show_output.stdout_lines
